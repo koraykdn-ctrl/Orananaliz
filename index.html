@@ -28,9 +28,9 @@ h3{font-size:13px;margin:14px 0 6px}.note{font-size:11px;color:var(--mu);margin-
 <h1>Oran Analizi</h1><div class="sub" id="info"></div>
 <div class="tabs"><button id="t1" class="on" onclick="tab(1)">Benzer Oran</button><button id="t2" onclick="tab(2)">Oran Dilimleri</button><button id="t3" onclick="tab(3)">Gelecek Maçlar</button><button id="t4" onclick="tab(4)">Tarama</button></div>
 <div class="card"><div class="g">
-<div><label>Lig</label><select id="lg"></select></div>
-<div><label>Sezon</label><select id="se"></select></div>
-<div><label>Oran türü</label><select id="bs"><option value="9">Açılış</option><option value="12">Kapanış</option></select></div>
+<div><label>Lig</label><select id="lg" onchange="refresh()"></select></div>
+<div><label>Sezon</label><select id="se" onchange="refresh()"></select></div>
+<div><label>Oran türü</label><select id="bs" onchange="refresh()"><option value="9">Açılış</option><option value="12">Kapanış</option></select></div>
 </div></div>
 <div id="v1">
 <div class="card"><div class="g">
@@ -52,11 +52,11 @@ h3{font-size:13px;margin:14px 0 6px}.note{font-size:11px;color:var(--mu);margin-
 <details><summary>Fikstürü güncelle</summary><textarea id="fxp" rows="4" placeholder="football-data.co.uk/fixtures.csv içeriğini yapıştır"></textarea><div style="margin-top:8px"><button class="p" onclick="loadFx($('fxp').value)">Yükle</button></div></details></div></div>
 <div id="v4" style="display:none"><div class="card"><div class="g">
 <div><label>Pazar</label><select id="sm"></select></div>
-<div><label>Min olasılık %</label><input id="sp" inputmode="decimal" value="60"></div>
+<div><label>Min olasılık %</label><input id="sp" inputmode="decimal" value="50"></div>
 <div><label>Min benzer maç</label><input id="sn" inputmode="decimal" value="30"></div>
 <div><label>Tolerans ±%</label><input id="st" inputmode="decimal" value="4"></div></div>
 <div style="margin-top:8px;display:flex;gap:6px"><button class="p" onclick="scan()">Tara</button><button onclick="cp(3)">TSV kopyala</button></div>
-<div class="note">Fikstürdeki her maç için Bet365 1X2 oranına ±tolerans benzer geçmiş maçlar bulunur ve pazarın gerçekleşme yüzdesi hesaplanır. Beklenen ROI = olasılık × Bet365 oranı − 1 (yalnız MS 1/X/2 ve 2.5 Üst/Alt için).</div></div><div id="r4"></div></div>
+<div class="note">2.5 Üst/Alt ve KG genelde %45–65 aralığında kalır, listede görmek için min olasılığı düşür (ör. 50 veya 0). Fikstürdeki her maç için Bet365 1X2 oranına ±tolerans benzer geçmiş maçlar bulunur ve pazarın gerçekleşme yüzdesi hesaplanır. Beklenen ROI = olasılık × Bet365 oranı − 1 (yalnız MS 1/X/2 ve 2.5 Üst/Alt için).</div></div><div id="r4"></div></div>
 <script type="text/csv" id="fx">Div,Date,Time,HomeTeam,AwayTeam,B365H,B365D,B365A,B365>2.5,B365<2.5
 E0,01/12/2026,20:00,Coventry,Ipswich,2.5,3.5,2.75,1.73,2.1
 E0,02/12/2026,19:30,Chelsea,Crystal Palace,1.57,4.5,5,1.5,2.63
@@ -108,7 +108,8 @@ let tsv={1:'',2:''};
 $('info').textContent=R.length.toLocaleString('tr')+' maç · '+L.length+' lig · '+S[0]+' – '+S[S.length-1]+' (2026/27 devam ediyor)';
 $('lg').innerHTML='<option value="">Tüm ligler</option>'+L.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
 $('se').innerHTML='<option value="">Tüm sezonlar</option>'+S.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
-function tab(n){[1,2,3,4].forEach(i=>{$('v'+i).style.display=i==n?'':'none';$('t'+i).className=i==n?'on':''});if(n==3)drawFx();if(n==4)scan()}
+let cur=1;function refresh(){if(cur==3)drawFx();else if(cur==4)scan();else if(cur==2&&$('r2').innerHTML)run2();else if(cur==1&&$('r1').innerHTML)run1()}
+function tab(n){cur=n;[1,2,3,4].forEach(i=>{$('v'+i).style.display=i==n?'':'none';$('t'+i).className=i==n?'on':''});if(n==3)drawFx();if(n==4)scan()}
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};
 const f1=x=>x.toFixed(1),pc=(a,n)=>n?f1(100*a/n)+'%':'-',cl=x=>x>0?'pos':x<0?'neg':'';
 const res=r=>r[5]>r[6]?0:r[5]==r[6]?1:2;
@@ -163,8 +164,8 @@ function run2(){
  $('r2').innerHTML=h+'</table></div><div class="note">Piyasa = marj arındırılmış ortalama olasılık. ROI = her maça 1 birim sabit bahis.</div></div>'}
 const MK=[['MS 1',r=>res(r)==0],['MS X',r=>res(r)==1],['MS 2',r=>res(r)==2],['1X',r=>res(r)<2],['X2',r=>res(r)>0],['2.5 Üst',r=>r[5]+r[6]>2],['2.5 Alt',r=>r[5]+r[6]<3],['3.5 Üst',r=>r[5]+r[6]>3],['KG Var',r=>r[5]>0&&r[6]>0],['KG Yok',r=>r[5]==0||r[6]==0],['İY 1.5 Üst',r=>r[7]==null?null:r[7]+r[8]>1],['2Y 1.5 Üst',r=>r[7]==null?null:r[5]+r[6]-r[7]-r[8]>1],['İY KG Var',r=>r[7]==null?null:r[7]>0&&r[8]>0],['2Y KG Var',r=>r[7]==null?null:r[5]-r[7]>0&&r[6]-r[8]>0]];
 $('sm').innerHTML='<option value="">Tüm pazarlar</option>'+MK.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
-function scan(){const tl=(num($('st').value)||4)/100,mp=num($('sp').value),mn=num($('sn').value)||1,sm=$('sm').value,out=[];
- FX.forEach((f,i)=>{const m=R.filter(r=>r[9]&&[0,1,2].every(k=>Math.abs(r[9+k]/f.o[k]-1)<=tl));
+function scan(){const b=+$('bs').value,SR=sel(),tl=(num($('st').value)||4)/100,mp=num($('sp').value),mn=num($('sn').value)||1,sm=$('sm').value,out=[];
+ FX.forEach((f,i)=>{const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl));
   MK.forEach((k,j)=>{if(sm!==''&&sm!=j)return;let n=0,w=0;m.forEach(r=>{const v=k[1](r);if(v!==null){n++;if(v)w++}});if(n<mn)return;const p=100*w/n;if(p<mp)return;
    const od=[f.o[0],f.o[1],f.o[2],0,0,f.u,f.n][j]||0;out.push({i,f,k:k[0],n,p,od,ev:od?p/100*od-1:null})})});
  out.sort((a,b)=>b.p-a.p);
@@ -178,13 +179,13 @@ let FX=[];
 function loadFx(t){const ls=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/),h=ls.shift().split(',').map(s=>s.trim()),x=n=>h.indexOf(n);
  FX=ls.map(l=>l.split(',')).filter(c=>c[x('HomeTeam')]).map(c=>({d:c[x('Div')],dt:c[x('Date')],tm:c[x('Time')],h:c[x('HomeTeam')],a:c[x('AwayTeam')],o:['B365H','B365D','B365A'].map(k=>parseFloat(c[x(k)])),u:parseFloat(c[x('B365>2.5')]),n:parseFloat(c[x('B365<2.5')])})).filter(f=>f.o[0]);
  FX.sort((a,b)=>(a.dt.split('/').reverse().join('')+a.tm)<(b.dt.split('/').reverse().join('')+b.tm)?-1:1);drawFx()}
-function drawFx(){const tl=(num($('tl').value)||4)/100;
- $('fxn').textContent=FX.length+(window.LV?' maç (canlı)':' maç (gömülü kopya)')+' · Bet365 oranları (football-data.co.uk fikstür dosyası) · geçmişte açılış oranı ±%'+f1(tl*100)+' benzer maçlar · fikstür dosyasında kapanış oranı yok · satıra dokun: ayrıntılı analiz';
+function drawFx(){const b=+$('bs').value,SR=sel(),tl=(num($('tl').value)||4)/100;
+ $('fxn').textContent=FX.length+(window.LV?' maç (canlı)':' maç (gömülü kopya)')+' · Bet365 oranları (football-data.co.uk fikstür dosyası) · geçmişte '+(b==9?'açılış':'kapanış')+' oranı ±%'+f1(tl*100)+' benzer maçlar · fikstür dosyasında kapanış oranı yok · satıra dokun: ayrıntılı analiz';
  let h='<tr><th>Tarih</th><th class="l">Lig</th><th class="l">Maç</th><th>1</th><th>X</th><th>2</th><th>Üst</th><th>Alt</th><th>Benzer</th><th>G1</th><th>GX</th><th>G2</th></tr>';
- FX.forEach((f,i)=>{const m=R.filter(r=>r[9]&&[0,1,2].every(k=>Math.abs(r[9+k]/f.o[k]-1)<=tl)),c=[0,0,0];m.forEach(r=>c[res(r)]++);const p=norm(f.o),li=C.indexOf(f.d);
+ FX.forEach((f,i)=>{const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl)),c=[0,0,0];m.forEach(r=>c[res(r)]++);const p=norm(f.o),li=C.indexOf(f.d);
   h+=`<tr class="fx" onclick="pickFx(${i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${li>=0?L[li]:f.d}</td><td class="l">${f.h} - ${f.a}</td><td>${f.o[0]}</td><td>${f.o[1]}</td><td>${f.o[2]}</td><td>${f.u||''}</td><td>${f.n||''}</td><td>${m.length}</td>`+c.map((v,k)=>{const a=m.length?100*v/m.length:0,d=a-100*p[k];return m.length>=10?`<td class="${cl(d)}">${f1(a)}%</td>`:'<td>-</td>'}).join('')+'</tr>'});
  $('fxt').innerHTML=h}
-function pickFx(i){const f=FX[i];['o0','o1','o2'].forEach((id,k)=>$(id).value=f.o[k]);$('ou').value='';$('bs').value=9;$('lg').value='';$('se').value='';tab(1);run1();scrollTo(0,0)}
+function pickFx(i){const f=FX[i];['o0','o1','o2'].forEach((id,k)=>$(id).value=f.o[k]);$('ou').value='';tab(1);run1();scrollTo(0,0)}
 loadFx($('fx').textContent);
 fetch('/api/fixtures').then(r=>r.ok?r.text():Promise.reject()).then(t=>{window.LV=1;loadFx(t)}).catch(()=>{});
 function cp(n){const t=tsv[n];if(!t)return;const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
