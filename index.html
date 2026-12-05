@@ -10,8 +10,8 @@ body{margin:0 auto;max-width:980px;background:var(--bg);color:var(--fg);font:14p
 h1{font-size:24px;margin:2px 0;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mu);font-size:12px;margin-bottom:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
-.tabs{display:flex;gap:4px;margin-bottom:12px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:4px}
-.tabs button{flex:1;font-size:12.5px;border:0;background:none;border-radius:999px;padding:9px 4px;font-weight:600;color:var(--mu)}
+.tabs{display:flex;overflow-x:auto;gap:4px;margin-bottom:12px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:4px}
+.tabs button{flex:1;font-size:12.5px;border:0;background:none;border-radius:999px;padding:9px 12px;white-space:nowrap;font-weight:600;color:var(--mu)}
 .tabs button.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff}
 button,select,input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 10px;min-width:0;width:100%}
 button{cursor:pointer;width:auto;transition:.15s}button.p{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0;font-weight:600;padding:9px 18px}
@@ -26,7 +26,7 @@ th{color:var(--mu);font-weight:600;position:sticky;top:0;background:var(--card);
 h3{font-size:13px;margin:14px 0 6px}.note{font-size:11px;color:var(--mu);margin-top:8px}summary{cursor:pointer;color:var(--ac);font-weight:600;margin:10px 0}
 </style></head><body>
 <h1>Oran Analizi</h1><div class="sub" id="info"></div>
-<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Benzer Oran</button><button id="t2" onclick="tab(2)">Oran Dilimleri</button><button id="t3" onclick="tab(3)">Gelecek Maçlar</button><button id="t4" onclick="tab(4)">Tarama</button></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Benzer Oran</button><button id="t2" onclick="tab(2)">Oran Dilimleri</button><button id="t3" onclick="tab(3)">Gelecek Maçlar</button><button id="t4" onclick="tab(4)">Tarama</button><button id="t5" onclick="tab(5)">Sürpriz</button></div>
 <div class="card"><div class="g">
 <div><label>Lig</label><select id="lg" onchange="refresh()"></select></div>
 <div><label>Sezon</label><select id="se" onchange="refresh()"></select></div>
@@ -57,6 +57,12 @@ h3{font-size:13px;margin:14px 0 6px}.note{font-size:11px;color:var(--mu);margin-
 <div><label>Tolerans ±%</label><input id="st" inputmode="decimal" value="4"></div></div>
 <div style="margin-top:8px;display:flex;gap:6px"><button class="p" onclick="scan()">Tara</button><button onclick="cp(3)">TSV kopyala</button></div>
 <div class="note">2.5 Üst/Alt ve KG genelde %45–65 aralığında kalır, listede görmek için min olasılığı düşür (ör. 50 veya 0). Fikstürdeki her maç için Bet365 1X2 oranına ±tolerans benzer geçmiş maçlar bulunur ve pazarın gerçekleşme yüzdesi hesaplanır. Beklenen ROI = olasılık × Bet365 oranı − 1 (yalnız MS 1/X/2 ve 2.5 Üst/Alt için).</div></div><div id="r4"></div></div>
+<div id="v5" style="display:none"><div class="card"><div class="g">
+<div><label>Sırala</label><select id="xs"></select></div>
+<div><label>Min benzer maç</label><input id="xn" inputmode="decimal" value="30"></div>
+<div><label>Tolerans ±%</label><input id="xt" inputmode="decimal" value="4"></div></div>
+<div style="margin-top:8px;display:flex;gap:6px"><button class="p" onclick="scan2()">Tara</button><button onclick="cp(5)">TSV kopyala</button></div>
+<div class="note">İY/MS: 1 = ev, 0 = beraberlik, 2 = deplasman (1/2 = İY ev önde, MS deplasman). Fikstürdeki her maç için benzer oranlı geçmiş maçlarda yüzdeler hesaplanır. Yeşil = tüm geçmiş ortalamasından yüksek, kırmızı = düşük.</div></div><div id="r5"></div></div>
 <script type="text/csv" id="fx">Div,Date,Time,HomeTeam,AwayTeam,B365H,B365D,B365A,B365>2.5,B365<2.5
 E0,01/12/2026,20:00,Coventry,Ipswich,2.5,3.5,2.75,1.73,2.1
 E0,02/12/2026,19:30,Chelsea,Crystal Palace,1.57,4.5,5,1.5,2.63
@@ -108,8 +114,8 @@ let tsv={1:'',2:''};
 $('info').textContent=R.length.toLocaleString('tr')+' maç · '+L.length+' lig · '+S[0]+' – '+S[S.length-1]+' (2026/27 devam ediyor)';
 $('lg').innerHTML='<option value="">Tüm ligler</option>'+L.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
 $('se').innerHTML='<option value="">Tüm sezonlar</option>'+S.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
-let cur=1;function refresh(){if(cur==3)drawFx();else if(cur==4)scan();else if(cur==2&&$('r2').innerHTML)run2();else if(cur==1&&$('r1').innerHTML)run1()}
-function tab(n){cur=n;[1,2,3,4].forEach(i=>{$('v'+i).style.display=i==n?'':'none';$('t'+i).className=i==n?'on':''});if(n==3)drawFx();if(n==4)scan()}
+let cur=1;function refresh(){if(cur==3)drawFx();else if(cur==4)scan();else if(cur==5)scan2();else if(cur==2&&$('r2').innerHTML)run2();else if(cur==1&&$('r1').innerHTML)run1()}
+function tab(n){cur=n;[1,2,3,4,5].forEach(i=>{$('v'+i).style.display=i==n?'':'none';$('t'+i).className=i==n?'on':''});if(n==3)drawFx();if(n==4)scan();if(n==5)scan2()}
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};
 const f1=x=>x.toFixed(1),pc=(a,n)=>n?f1(100*a/n)+'%':'-',cl=x=>x>0?'pos':x<0?'neg':'';
 const res=r=>r[5]>r[6]?0:r[5]==r[6]?1:2;
@@ -162,7 +168,18 @@ function run2(){
   tsv[2]+=`${nmz}\t${q.n}\t${q.w}\t${f1(a)}\t${f1(p)}\t${f1(roi)}\n`});
  if(T0.n){const roi=100*T0.pf/T0.n;h+=`<tr><th>Toplam</th><th>${T0.n}</th><th>${T0.w}</th><th>${f1(100*T0.w/T0.n)}%</th><th>${f1(100*T0.p/T0.n)}%</th><th></th><th>${f1(roi)}%</th></tr>`}
  $('r2').innerHTML=h+'</table></div><div class="note">Piyasa = marj arındırılmış ortalama olasılık. ROI = her maça 1 birim sabit bahis.</div></div>'}
-const MK=[['MS 1',r=>res(r)==0],['MS X',r=>res(r)==1],['MS 2',r=>res(r)==2],['1X',r=>res(r)<2],['X2',r=>res(r)>0],['2.5 Üst',r=>r[5]+r[6]>2],['2.5 Alt',r=>r[5]+r[6]<3],['3.5 Üst',r=>r[5]+r[6]>3],['KG Var',r=>r[5]>0&&r[6]>0],['KG Yok',r=>r[5]==0||r[6]==0],['İY 1.5 Üst',r=>r[7]==null?null:r[7]+r[8]>1],['2Y 1.5 Üst',r=>r[7]==null?null:r[5]+r[6]-r[7]-r[8]>1],['İY KG Var',r=>r[7]==null?null:r[7]>0&&r[8]>0],['2Y KG Var',r=>r[7]==null?null:r[5]-r[7]>0&&r[6]-r[8]>0]];
+const SPM=[['1/2',r=>r[7]==null?null:r[7]>r[8]&&res(r)==2],['2/1',r=>r[7]==null?null:r[7]<r[8]&&res(r)==0],['1/0',r=>r[7]==null?null:r[7]>r[8]&&res(r)==1],['2/0',r=>r[7]==null?null:r[7]<r[8]&&res(r)==1],['6+ Gol',r=>r[5]+r[6]>5]];
+function pr(m,k){let n=0,w=0;m.forEach(r=>{const v=k(r);if(v!==null){n++;if(v)w++}});return n?100*w/n:0}
+$('xs').innerHTML=SPM.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
+function scan2(){const b=+$('bs').value,SR=sel(),tl=(num($('xt').value)||4)/100,mn=num($('xn').value)||1,so=+$('xs').value,rows=[],base=SPM.map(s=>pr(SR,s[1]));
+ FX.forEach((f,i)=>{const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl));if(m.length>=mn)rows.push({f,i,n:m.length,p:SPM.map(s=>pr(m,s[1]))})});
+ rows.sort((a,c)=>c.p[so]-a.p[so]);
+ tsv[5]='Tarih\tLig\tMaç\tBenzer\t'+SPM.map(s=>s[0]+' %').join('\t')+'\n';
+ let h=`<div class="card"><div class="note" style="margin:0 0 8px">${rows.length} maç · geçmiş ${SR.length} maç</div><div class="w"><table><tr><th>Tarih</th><th class="l">Maç</th><th>Benzer</th>${SPM.map(s=>'<th>'+s[0]+'</th>').join('')}</tr><tr><td></td><td class="l"><b>Genel ortalama</b></td><td></td>${base.map(p=>'<td><b>'+f1(p)+'%</b></td>').join('')}</tr>`;
+ rows.forEach(o=>{const f=o.f,li=C.indexOf(f.d);tsv[5]+=[f.dt+' '+f.tm,li>=0?L[li]:f.d,f.h+' - '+f.a,o.n,...o.p.map(f1)].join('\t')+'\n';
+  h+=`<tr class="fx" onclick="pickFx(${o.i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${f.h} - ${f.a}</td><td>${o.n}</td>`+o.p.map((p,k)=>`<td class="${cl(p-base[k])}">${f1(p)}%</td>`).join('')+'</tr>'});
+ $('r5').innerHTML=h+'</table></div></div>'}
+const MK=[['MS 1',r=>res(r)==0],['MS X',r=>res(r)==1],['MS 2',r=>res(r)==2],['1X',r=>res(r)<2],['X2',r=>res(r)>0],['2.5 Üst',r=>r[5]+r[6]>2],['2.5 Alt',r=>r[5]+r[6]<3],['3.5 Üst',r=>r[5]+r[6]>3],['KG Var',r=>r[5]>0&&r[6]>0],['KG Yok',r=>r[5]==0||r[6]==0],['İY 1.5 Üst',r=>r[7]==null?null:r[7]+r[8]>1],['2Y 1.5 Üst',r=>r[7]==null?null:r[5]+r[6]-r[7]-r[8]>1],['İY KG Var',r=>r[7]==null?null:r[7]>0&&r[8]>0],['2Y KG Var',r=>r[7]==null?null:r[5]-r[7]>0&&r[6]-r[8]>0],...SPM];
 $('sm').innerHTML='<option value="">Tüm pazarlar</option>'+MK.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
 function scan(){const b=+$('bs').value,SR=sel(),tl=(num($('st').value)||4)/100,mp=num($('sp').value),mn=num($('sn').value)||1,sm=$('sm').value,out=[];
  FX.forEach((f,i)=>{const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl));
