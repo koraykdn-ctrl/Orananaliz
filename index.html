@@ -10,8 +10,8 @@ body{margin:0 auto;max-width:980px;background:var(--bg);color:var(--fg);font:14p
 h1{font-size:24px;margin:2px 0;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mu);font-size:12px;margin-bottom:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
-.tabs{display:flex;overflow-x:auto;gap:4px;margin-bottom:12px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:4px}
-.tabs button{flex:1 0 auto;font-size:12.5px;border:0;background:none;border-radius:999px;padding:9px 12px;white-space:nowrap;font-weight:600;color:var(--mu)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:4px;margin-bottom:12px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:4px}
+.tabs button{width:100%;font-size:12.5px;border:0;background:none;border-radius:16px;padding:9px 4px;white-space:nowrap;font-weight:600;color:var(--mu)}
 .tabs button.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff}
 button,select,input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 10px;min-width:0;width:100%}
 button{cursor:pointer;width:auto;transition:.15s}button.p{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0;font-weight:600;padding:9px 18px}
@@ -136,6 +136,11 @@ function run1(){
   const g=r[5]+r[6];gl+=g;if(g>2)ov++;if(g>3)o35++;if(r[5]&&r[6])bt++;
   const s=r[5]+'-'+r[6];sc[s]=(sc[s]||0)+1;
   if(r[7]!=null){hn++;const a1=r[7]+r[8],a2=g-a1;if(a1>1)h1++;if(a2>1)h2++;if(r[7]&&r[8])k1++;if(r[5]-r[7]&&r[6]-r[8])k2++;const h=r[7]>r[8]?0:r[7]==r[8]?1:2;ht[h+''+k]=(ht[h+''+k]||0)+1}});
+ const OD=[v[0],v[1],v[2],0,0,CF&&CF.o.every((x,k)=>x==v[k])?CF.u:0,CF&&CF.o.every((x,k)=>x==v[k])?CF.n:0];
+ const sg=MK.map((k,j)=>{let a=0,w=0;m.forEach(r=>{const x=k[1](r);if(x!==null){a++;if(x)w++}});const p=a?100*w/a:0,od=OD[j]||0;return{k:k[0],j,a,p,od,ev:od?p/100*od-1:null}}).filter(s=>s.a>=Math.min(20,n)&&s.p>0);
+ const best=sg.filter(s=>s.j<3).sort((a,c)=>c.p-a.p)[0],oth=sg.filter(s=>s.j>4).sort((a,c)=>c.p-a.p).slice(0,4),val=sg.filter(s=>s.ev>0&&s.a>=30).sort((a,c)=>c.ev-a.ev)[0];
+ const sr=s=>`<tr><td class="l">${s.k}</td><td><b>${f1(s.p)}%</b></td><td>${(100/s.p).toFixed(2)}</td><td>${s.od||''}</td><td class="${s.ev==null?'':cl(s.ev)}">${s.ev==null?'':(s.ev>0?'+':'')+f1(100*s.ev)+'%'}</td></tr>`;
+ const sug=best?`<div class="card"><h3 style="margin-top:0">Bahis önerisi</h3><div class="k"><div><b>${best.k} · ${f1(best.p)}%</b><span>en olası maç sonucu</span></div>${val?`<div><b>${val.k} · ${(val.ev>0?'+':'')+f1(100*val.ev)}%</b><span>en yüksek beklenen ROI</span></div>`:'<div><b>Yok</b><span>pozitif beklenen ROI yok</span></div>'}</div><div class="w"><table><tr><th class="l">Pazar</th><th>Olas.</th><th>Adil</th><th>B365</th><th>Bek. ROI</th></tr>${[best,...oth].map(sr).join('')}</table></div><div class="note">${n} benzer maçın geçmiş sıklığına dayanır, garanti değildir. Beklenen ROI = olasılık × oran − 1.</div></div>`:'';
  const nm=['MS 1','MS X','MS 2'];
  let h=`<div class="card"><div class="k"><div><b>${n}</b><span>maç</span></div><div><b>${f1(gl/n)}</b><span>ort. gol</span></div><div><b>${pc(ov,n)}</b><span>2.5 Üst</span></div><div><b>${pc(o35,n)}</b><span>3.5 Üst</span></div><div><b>${pc(bt,n)}</b><span>KG Var</span></div></div><div class="k"><div><b>${pc(h1,hn)}</b><span>İY 1.5 Üst</span></div><div><b>${pc(h2,hn)}</b><span>2Y 1.5 Üst</span></div><div><b>${pc(k1,hn)}</b><span>İY KG Var</span></div><div><b>${pc(k2,hn)}</b><span>2Y KG Var</span></div></div>
  <div class="w"><table><tr><th>Sonuç</th><th>Adet</th><th>Gerçek</th><th>Piyasa</th><th>Fark</th><th>ROI</th></tr>`;
@@ -154,7 +159,7 @@ function run1(){
  rows.forEach((r,i)=>{const line=[L[r[0]],S[r[1]],r[2],T[r[3]],T[r[4]],r[5]+'-'+r[6],r[7]==null?'':r[7]+'-'+r[8],r[9]||'',r[10]||'',r[11]||'',r[12]||'',r[13]||'',r[14]||'',ou(r,b)[0]||''];
   tsv[1]+=line.join('\t')+'\n';
   if(i<200)h+='<tr><td class="l">'+line.slice(0,3).join('</td><td>')+`</td><td class="l">${line[3]}</td><td class="l">${line[4]}</td><td>${line[5]}</td><td>${line[6]}</td><td>${line[7]}</td><td>${line[8]}</td><td>${line[9]}</td><td>${line[10]}</td><td>${line[11]}</td><td>${line[12]}</td></tr>`});
- $('r1').innerHTML=h+'</table></div></div>'}
+ $('r1').innerHTML=sug+h+'</table></div></div>'}
 function run2(){
  const b=+$('bs').value,k=+$('mk').value,e=$('bn').value.split(',').map(num).filter(x=>x).sort((a,b)=>a-b);
  const B=e.slice(0,-1).map(()=>({n:0,w:0,p:0,pf:0}));
@@ -200,6 +205,7 @@ function scan(){const b=+$('bs').value,SR=sel(),tl=(num($('st').value)||4)/100,m
   if(x<150)h+=`<tr class="fx" onclick="pickFx(${o.i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${f.h} - ${f.a}</td><td class="l">${o.k}</td><td><b>${f1(o.p)}%</b></td><td>${(100/o.p).toFixed(2)}</td><td>${o.od||''}</td><td>${o.n}</td><td class="${o.ev==null?'':cl(o.ev)}">${ev?(o.ev>0?'+':'')+ev+'%':''}</td></tr>`});
  $('r4').innerHTML=h+'</table></div></div>'}
 $('xs').innerHTML='<option value="">Filtre yok</option>'+MK.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
+let CF=null;
 let FX=[];
 function loadFx(t){const ls=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/),h=ls.shift().split(',').map(s=>s.trim()),x=n=>h.indexOf(n);
  FX=ls.map(l=>l.split(',')).filter(c=>c[x('HomeTeam')]).map(c=>({d:c[x('Div')],dt:c[x('Date')],tm:c[x('Time')],h:c[x('HomeTeam')],a:c[x('AwayTeam')],o:['B365H','B365D','B365A'].map(k=>parseFloat(c[x(k)])),u:parseFloat(c[x('B365>2.5')]),n:parseFloat(c[x('B365<2.5')])})).filter(f=>f.o[0]);
@@ -210,7 +216,7 @@ function drawFx(){const b=+$('bs').value,SR=sel(),tl=(num($('tl').value)||4)/100
  FX.forEach((f,i)=>{const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl)),c=[0,0,0];m.forEach(r=>c[res(r)]++);const p=norm(f.o),li=C.indexOf(f.d);
   h+=`<tr class="fx" onclick="pickFx(${i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${li>=0?L[li]:f.d}</td><td class="l">${f.h} - ${f.a}</td><td>${f.o[0]}</td><td>${f.o[1]}</td><td>${f.o[2]}</td><td>${f.u||''}</td><td>${f.n||''}</td><td>${m.length}</td>`+c.map((v,k)=>{const a=m.length?100*v/m.length:0,d=a-100*p[k];return m.length>=10?`<td class="${cl(d)}">${f1(a)}%</td>`:'<td>-</td>'}).join('')+'</tr>'});
  $('fxt').innerHTML=h}
-function pickFx(i){const f=FX[i];['o0','o1','o2'].forEach((id,k)=>$(id).value=f.o[k]);$('ou').value='';tab(1);run1();scrollTo(0,0)}
+function pickFx(i){const f=FX[i];CF=f;['o0','o1','o2'].forEach((id,k)=>$(id).value=f.o[k]);$('ou').value='';tab(1);run1();scrollTo(0,0)}
 loadFx($('fx').textContent);
 fetch('/api/fixtures').then(r=>r.ok?r.text():Promise.reject()).then(t=>{window.LV=1;loadFx(t)}).catch(()=>{});
 function cp(n){const t=tsv[n];if(!t)return;const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
