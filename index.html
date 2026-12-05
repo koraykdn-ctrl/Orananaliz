@@ -24,9 +24,10 @@ tr:hover td{background:color-mix(in srgb,var(--ac) 7%,transparent)}.fx{cursor:po
 th{color:var(--mu);font-weight:600;position:sticky;top:0;background:var(--card);font-size:11px;text-transform:uppercase}
 .pos{color:var(--g);font-weight:600}.neg{color:var(--r);font-weight:600}.k{display:flex;flex-wrap:wrap;gap:12px;margin:2px 0 10px}.k div{flex:1;min-width:80px;background:var(--bg);border-radius:14px;padding:10px 12px}.k b{font-size:21px;display:block}.k span{font-size:11px;color:var(--mu)}
 h3{font-size:13px;margin:14px 0 6px}.note{font-size:11px;color:var(--mu);margin-top:8px}summary{cursor:pointer;color:var(--ac);font-weight:600;margin:10px 0}
+th[onclick]{cursor:pointer}.sc th:nth-child(2),.sc td:nth-child(2){position:sticky;left:0;background:var(--card);z-index:1}
 </style></head><body>
 <h1>Oran Analizi</h1><div class="sub" id="info"></div>
-<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Benzer Oran</button><button id="t2" onclick="tab(2)">Oran Dilimleri</button><button id="t3" onclick="tab(3)">Gelecek Maçlar</button><button id="t4" onclick="tab(4)">Tarama</button><button id="t5" onclick="tab(5)">Sürpriz</button></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Benzer Oran</button><button id="t2" onclick="tab(2)">Oran Dilimleri</button><button id="t3" onclick="tab(3)">Gelecek Maçlar</button><button id="t4" onclick="tab(4)">Tarama</button><button id="t5" onclick="tab(5)">Filtre</button></div>
 <div class="card"><div class="g">
 <div><label>Lig</label><select id="lg" onchange="refresh()"></select></div>
 <div><label>Sezon</label><select id="se" onchange="refresh()"></select></div>
@@ -58,11 +59,12 @@ h3{font-size:13px;margin:14px 0 6px}.note{font-size:11px;color:var(--mu);margin-
 <div style="margin-top:8px;display:flex;gap:6px"><button class="p" onclick="scan()">Tara</button><button onclick="cp(3)">TSV kopyala</button></div>
 <div class="note">2.5 Üst/Alt ve KG genelde %45–65 aralığında kalır, listede görmek için min olasılığı düşür (ör. 50 veya 0). Fikstürdeki her maç için Bet365 1X2 oranına ±tolerans benzer geçmiş maçlar bulunur ve pazarın gerçekleşme yüzdesi hesaplanır. Beklenen ROI = olasılık × Bet365 oranı − 1 (yalnız MS 1/X/2 ve 2.5 Üst/Alt için).</div></div><div id="r4"></div></div>
 <div id="v5" style="display:none"><div class="card"><div class="g">
-<div><label>Sırala</label><select id="xs"></select></div>
+<div><label>Filtre pazarı</label><select id="xs" onchange="renderX()"></select></div>
+<div><label>Min olasılık %</label><input id="xp" inputmode="decimal" value="0" oninput="renderX()"></div>
 <div><label>Min benzer maç</label><input id="xn" inputmode="decimal" value="30"></div>
 <div><label>Tolerans ±%</label><input id="xt" inputmode="decimal" value="4"></div></div>
 <div style="margin-top:8px;display:flex;gap:6px"><button class="p" onclick="scan2()">Tara</button><button onclick="cp(5)">TSV kopyala</button></div>
-<div class="note">İY/MS: 1 = ev, 0 = beraberlik, 2 = deplasman (1/2 = İY ev önde, MS deplasman). Fikstürdeki her maç için benzer oranlı geçmiş maçlarda yüzdeler hesaplanır. Yeşil = tüm geçmiş ortalamasından yüksek, kırmızı = düşük.</div></div><div id="r5"></div></div>
+<div class="note">Sütun başlığına dokununca o sütuna göre sıralanır, tekrar dokununca ters sıralanır. Filtre pazarı + min olasılık ile listeyi daraltabilirsin. Min benzer maç ve tolerans değişince Tara'ya bas. Yeşil = tüm geçmiş ortalamasından yüksek, kırmızı = düşük. Satıra dokununca ayrıntılı analiz açılır. İY/MS: 1 ev, 0 beraberlik, 2 deplasman.</div></div><div id="r5"></div></div>
 <script type="text/csv" id="fx">Div,Date,Time,HomeTeam,AwayTeam,B365H,B365D,B365A,B365>2.5,B365<2.5
 E0,01/12/2026,20:00,Coventry,Ipswich,2.5,3.5,2.75,1.73,2.1
 E0,02/12/2026,19:30,Chelsea,Crystal Palace,1.57,4.5,5,1.5,2.63
@@ -170,14 +172,19 @@ function run2(){
  $('r2').innerHTML=h+'</table></div><div class="note">Piyasa = marj arındırılmış ortalama olasılık. ROI = her maça 1 birim sabit bahis.</div></div>'}
 const SPM=[['1/2',r=>r[7]==null?null:r[7]>r[8]&&res(r)==2],['2/1',r=>r[7]==null?null:r[7]<r[8]&&res(r)==0],['1/0',r=>r[7]==null?null:r[7]>r[8]&&res(r)==1],['2/0',r=>r[7]==null?null:r[7]<r[8]&&res(r)==1],['6+ Gol',r=>r[5]+r[6]>5]];
 function pr(m,k){let n=0,w=0;m.forEach(r=>{const v=k(r);if(v!==null){n++;if(v)w++}});return n?100*w/n:0}
-$('xs').innerHTML=SPM.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
-function scan2(){const b=+$('bs').value,SR=sel(),tl=(num($('xt').value)||4)/100,mn=num($('xn').value)||1,so=+$('xs').value,rows=[],base=SPM.map(s=>pr(SR,s[1]));
- FX.forEach((f,i)=>{const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl));if(m.length>=mn)rows.push({f,i,n:m.length,p:SPM.map(s=>pr(m,s[1]))})});
- rows.sort((a,c)=>c.p[so]-a.p[so]);
- tsv[5]='Tarih\tLig\tMaç\tBenzer\t'+SPM.map(s=>s[0]+' %').join('\t')+'\n';
- let h=`<div class="card"><div class="note" style="margin:0 0 8px">${rows.length} maç · geçmiş ${SR.length} maç</div><div class="w"><table><tr><th>Tarih</th><th class="l">Maç</th><th>Benzer</th>${SPM.map(s=>'<th>'+s[0]+'</th>').join('')}</tr><tr><td></td><td class="l"><b>Genel ortalama</b></td><td></td>${base.map(p=>'<td><b>'+f1(p)+'%</b></td>').join('')}</tr>`;
+let XR=[],XB=[],XK='d',XD=1;
+function scan2(){const b=+$('bs').value,SR=sel(),tl=(num($('xt').value)||4)/100,mn=num($('xn').value)||1;
+ XB=MK.map(s=>pr(SR,s[1]));XR=[];
+ FX.forEach((f,i)=>{const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl));if(m.length>=mn)XR.push({f,i,n:m.length,p:MK.map(s=>pr(m,s[1])),d:f.dt.split('/').reverse().join('')+f.tm})});
+ renderX()}
+function srt(k){if(XK===k)XD=-XD;else{XK=k;XD=(k==='d'||k==='m')?1:-1}renderX()}
+function renderX(){const so=$('xs').value,mp=num($('xp').value),ar=k=>XK===k?(XD>0?' ▲':' ▼'):'';
+ const rows=XR.filter(o=>so===''||o.p[+so]>=mp),v=o=>XK==='n'?o.n:XK==='d'?o.d:XK==='m'?o.f.h:o.p[XK];
+ rows.sort((a,c)=>{const x=v(a),y=v(c);return (x<y?-1:x>y?1:0)*XD});
+ tsv[5]='Tarih\tLig\tMaç\tBenzer\t'+MK.map(s=>s[0]+' %').join('\t')+'\n';
+ let h=`<div class="card"><div class="note" style="margin:0 0 8px">${rows.length}/${XR.length} maç</div><div class="w" style="max-height:70vh;overflow:auto"><table class="sc"><tr><th onclick="srt('d')">Tarih${ar('d')}</th><th class="l" onclick="srt('m')">Maç${ar('m')}</th><th onclick="srt('n')">Benzer${ar('n')}</th>${MK.map((s,j)=>`<th onclick="srt(${j})">${s[0]}${ar(j)}</th>`).join('')}</tr><tr><td></td><td class="l"><b>Genel ort.</b></td><td></td>${XB.map(p=>'<td><b>'+f1(p)+'%</b></td>').join('')}</tr>`;
  rows.forEach(o=>{const f=o.f,li=C.indexOf(f.d);tsv[5]+=[f.dt+' '+f.tm,li>=0?L[li]:f.d,f.h+' - '+f.a,o.n,...o.p.map(f1)].join('\t')+'\n';
-  h+=`<tr class="fx" onclick="pickFx(${o.i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${f.h} - ${f.a}</td><td>${o.n}</td>`+o.p.map((p,k)=>`<td class="${cl(p-base[k])}">${f1(p)}%</td>`).join('')+'</tr>'});
+  h+=`<tr class="fx" onclick="pickFx(${o.i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${f.h} - ${f.a}</td><td>${o.n}</td>`+o.p.map((p,k)=>`<td class="${cl(p-XB[k])}">${f1(p)}%</td>`).join('')+'</tr>'});
  $('r5').innerHTML=h+'</table></div></div>'}
 const MK=[['MS 1',r=>res(r)==0],['MS X',r=>res(r)==1],['MS 2',r=>res(r)==2],['1X',r=>res(r)<2],['X2',r=>res(r)>0],['2.5 Üst',r=>r[5]+r[6]>2],['2.5 Alt',r=>r[5]+r[6]<3],['3.5 Üst',r=>r[5]+r[6]>3],['KG Var',r=>r[5]>0&&r[6]>0],['KG Yok',r=>r[5]==0||r[6]==0],['İY 1.5 Üst',r=>r[7]==null?null:r[7]+r[8]>1],['2Y 1.5 Üst',r=>r[7]==null?null:r[5]+r[6]-r[7]-r[8]>1],['İY KG Var',r=>r[7]==null?null:r[7]>0&&r[8]>0],['2Y KG Var',r=>r[7]==null?null:r[5]-r[7]>0&&r[6]-r[8]>0],...SPM];
 $('sm').innerHTML='<option value="">Tüm pazarlar</option>'+MK.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
@@ -192,6 +199,7 @@ function scan(){const b=+$('bs').value,SR=sel(),tl=(num($('st').value)||4)/100,m
   tsv[3]+=[f.dt+' '+f.tm,lg,f.h+' - '+f.a,o.k,f1(o.p),(100/o.p).toFixed(2),o.od||'',o.n,ev].join('\t')+'\n';
   if(x<150)h+=`<tr class="fx" onclick="pickFx(${o.i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${f.h} - ${f.a}</td><td class="l">${o.k}</td><td><b>${f1(o.p)}%</b></td><td>${(100/o.p).toFixed(2)}</td><td>${o.od||''}</td><td>${o.n}</td><td class="${o.ev==null?'':cl(o.ev)}">${ev?(o.ev>0?'+':'')+ev+'%':''}</td></tr>`});
  $('r4').innerHTML=h+'</table></div></div>'}
+$('xs').innerHTML='<option value="">Filtre yok</option>'+MK.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
 let FX=[];
 function loadFx(t){const ls=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/),h=ls.shift().split(',').map(s=>s.trim()),x=n=>h.indexOf(n);
  FX=ls.map(l=>l.split(',')).filter(c=>c[x('HomeTeam')]).map(c=>({d:c[x('Div')],dt:c[x('Date')],tm:c[x('Time')],h:c[x('HomeTeam')],a:c[x('AwayTeam')],o:['B365H','B365D','B365A'].map(k=>parseFloat(c[x(k)])),u:parseFloat(c[x('B365>2.5')]),n:parseFloat(c[x('B365<2.5')])})).filter(f=>f.o[0]);
