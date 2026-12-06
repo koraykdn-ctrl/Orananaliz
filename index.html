@@ -74,8 +74,8 @@ td button{padding:3px 10px;border-radius:8px}.sel{outline:2px solid var(--ac);ou
 <div><label>Min benzer maç</label><input id="am" inputmode="decimal" value="30"></div></div>
 <div style="margin-top:8px"><button class="p" onclick="gen()">Kupon oluştur</button></div>
 <div class="note" id="gn">Her maç için benzer oranlı (±%4) geçmiş maçlara bakılır. <b>İdeal:</b> her maçta olasılığı en yüksek pazar seçilir (çifte şans hariç), en olası maçlar kupona girer. Min oran, kuponun anlamsız derecede düşük oranlı olmasını engeller. <b>Sürpriz:</b> maç sonucu dışı ve yüksek oranlı pazarlardan, geçmişte genel ortalamanın en çok üzerinde gerçekleşenler seçilir (MS X/2, 3.5 Üst, İY/2Y KG Var, 1/2, 2/1, 1/0, 2/0, 6+ Gol). Tarih ve takım filtreleri geçerlidir. Kupon aşağıda oluşur ve düzenlenebilir.</div></div><div id="r6"></div></div>
-<div id="v7" style="display:none"><div class="card"><h3 style="margin-top:0">Yüksek gol adayları (backtest)</h3><div class="g">
-<div><label>Hedef (toplam gol)</label><select id="hg"><option value="4">4+ gol</option><option value="5">5+ gol</option><option value="6" selected>6+ gol</option></select></div>
+<div id="v7" style="display:none"><div class="card"><h3 style="margin-top:0">Aday maçlar (backtest)</h3><div class="g">
+<div><label>Hedef</label><select id="hg"><option value="4">4+ gol</option><option value="5">5+ gol</option><option value="6" selected>6+ gol</option><option value="1/2">İY/MS 1/2</option><option value="2/1">İY/MS 2/1</option><option value="1/0">İY/MS 1/0</option><option value="2/0">İY/MS 2/0</option></div>
 <div><label>Tolerans ±%</label><input id="ht" inputmode="decimal" value="10"></div>
 <div><label>2.5 Üst oranını kullan</label><select id="hu"><option value="1">Evet</option><option value="0">Hayır</option></select></div>
 <div><label>Min benzer maç</label><input id="hn" inputmode="decimal" value="30"></div></div>
@@ -232,28 +232,29 @@ let CF=null,CFi=null,K=[];
 const ODf=(f,k)=>k<3?f.o[k]:k==5?f.u:k==6?f.n:0;
 function mtitle(v){const f=CF;if(!f||!f.o.every((x,k)=>x==v[k]))return'';const li=C.indexOf(f.d);
  return `<div class="card" style="background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0"><div style="font-size:11px;opacity:.85">${li>=0?L[li]:f.d} · ${f.dt} ${f.tm}</div><div style="font-size:19px;font-weight:800">${f.h} - ${f.a}</div><div style="font-size:12px;opacity:.9">Bet365: 1 ${f.o[0]} · X ${f.o[1]} · 2 ${f.o[2]}${f.u?' · Üst 2.5 '+f.u:''}${f.n?' · Alt 2.5 '+f.n:''}</div></div>`}
-function hgol(){const tg=+$('hg').value,tl=(num($('ht').value)||10)/100,mn=num($('hn').value)||30,uo=$('hu').value=='1';
+function hgol(){const tg=$('hg').value,tl=(num($('ht').value)||10)/100,mn=num($('hn').value)||30,uo=$('hu').value=='1';
  $('r8').innerHTML='<div class="card">Hesaplanıyor…</div>';setTimeout(()=>{try{hgol2(tg,tl,mn,uo)}catch(e){$('r8').innerHTML='<div class="card">Hata: '+e.message+'</div>'}},40)}
-function hgol2(tg,tl,mn,uo){const X=R.filter(r=>r[9]&&r[15]),col=k=>Float32Array.from(X,r=>r[k]),A1=col(9),AX=col(10),A2=col(11),OU=col(15),G=Float32Array.from(X,r=>r[5]+r[6]);
+function hgol2(tg,tl,mn,uo){const isG=!tg.includes('/'),c3=(a,b)=>a>b?'1':a==b?'0':'2',lab=isG?tg+'+ gol':'İY/MS '+tg,mk=isG?tg+'+ Gol':tg,
+ X=R.filter(r=>r[9]&&r[15]&&(isG||r[7]!=null)),col=k=>Float32Array.from(X,r=>r[k]),A1=col(9),AX=col(10),A2=col(11),OU=col(15),H=Uint8Array.from(X,r=>(isG?r[5]+r[6]>=+tg:c3(r[7],r[8])+'/'+c3(r[5],r[6])===tg)?1:0);
  const tr=[],te=[],all=[];X.forEach((r,i)=>{all.push(i);(r[2]<'2025-08-01'?tr:te).push(i)});
- const pred=(a,b,c,ou,L2)=>{let cnt=0,hit=0;for(let q=0;q<L2.length;q++){const j=L2[q];if(Math.abs(A1[j]/a-1)>tl||Math.abs(AX[j]/b-1)>tl||Math.abs(A2[j]/c-1)>tl)continue;if(ou&&Math.abs(OU[j]/ou-1)>tl)continue;cnt++;if(G[j]>=tg)hit++}return[cnt,hit]};
+ const pred=(a,b,c,ou,L2)=>{let cnt=0,hit=0;for(let q=0;q<L2.length;q++){const j=L2[q];if(Math.abs(A1[j]/a-1)>tl||Math.abs(AX[j]/b-1)>tl||Math.abs(A2[j]/c-1)>tl)continue;if(ou&&Math.abs(OU[j]/ou-1)>tl)continue;cnt++;hit+=H[j]}return[cnt,hit]};
  const step=Math.max(1,Math.floor(te.length/2500)),P=[],Y=[];
- for(let q=0;q<te.length;q+=step){const i=te[q],[c,h]=pred(A1[i],AX[i],A2[i],uo?OU[i]:0,tr);if(c<mn)continue;P.push(h/c);Y.push(G[i]>=tg?1:0)}
+ for(let q=0;q<te.length;q+=step){const i=te[q],[c,h]=pred(A1[i],AX[i],A2[i],uo?OU[i]:0,tr);if(c<mn)continue;P.push(h/c);Y.push(H[i])}
  const n=P.length,o=P.map((_,i)=>i).sort((a,b)=>P[b]-P[a]),mean=(a,ix)=>ix.reduce((s,i)=>s+a[i],0)/(ix.length||1);
- const byb=tr.filter(i=>G[i]>=tg).length/tr.length,by=mean(Y,o),bs=1-mean(P.map((p,i)=>(p-Y[i])**2),o)/mean(Y.map(y=>(byb-y)**2),o);
+ const byb=tr.filter(i=>H[i]).length/tr.length,by=mean(Y,o),bs=1-mean(P.map((p,i)=>(p-Y[i])**2),o)/mean(Y.map(y=>(byb-y)**2),o);
  const cuts=[[0,.1,'Üst %10'],[.1,.3,'Üst %10–30'],[.3,.5,'Üst %30–50'],[.5,1,'Alt %50']].map(([a,b,nm])=>{const ix=o.slice(Math.floor(a*n),Math.floor(b*n));return{nm,thr:P[ix[ix.length-1]],n:ix.length,p:mean(P,ix),y:mean(Y,ix)}});
- let h=`<div class="card"><h3 style="margin-top:0">Backtest: ${tg}+ gol</h3><div class="k"><div><b>${n}</b><span>test maçı</span></div><div><b>${f1(100*by)}%</b><span>genel gerçek oran</span></div><div><b class="${cl(bs)}">${(bs>0?'+':'')+f1(100*bs)}%</b><span>beceri (tabana göre)</span></div></div><div class="w"><table><tr><th class="l">Tahmin bandı</th><th>Maç</th><th>Tahmin</th><th>Gerçek</th><th>Lift</th></tr>`;
+ let h=`<div class="card"><h3 style="margin-top:0">Backtest: ${lab}</h3><div class="k"><div><b>${n}</b><span>test maçı</span></div><div><b>${f1(100*by)}%</b><span>genel gerçek oran</span></div><div><b class="${cl(bs)}">${(bs>0?'+':'')+f1(100*bs)}%</b><span>beceri (tabana göre)</span></div></div><div class="w"><table><tr><th class="l">Tahmin bandı</th><th>Maç</th><th>Tahmin</th><th>Gerçek</th><th>Lift</th></tr>`;
  cuts.forEach(c=>{h+=`<tr><td class="l">${c.nm}</td><td>${c.n}</td><td>${f1(100*c.p)}%</td><td><b>${f1(100*c.y)}%</b></td><td class="${cl(c.y/by-1)}">${(c.y/by).toFixed(2)}x</td></tr>`});
- h+='</table></div><div class="note">Lift = o banttaki gerçek oran / genel oran. Tahmin ve gerçek yakınsa model tutarlıdır. Hedef nadir bir olay olduğu için en iyi bantta bile çoğu maç hedefi tutturmaz.</div></div>';
- const base=X.filter((r,i)=>G[i]>=tg).length/X.length,band=p=>cuts.find(c=>p>=c.thr)||cuts[3],out=[];
- FX.forEach((f,i)=>{if(kick(f)<=Date.now())return;const[c,hh]=pred(f.o[0],f.o[1],f.o[2],uo&&f.u?(1/(1/f.u)):0,all);
+ h+='</table></div><div class="note">Lift = o banttaki gerçek oran / genel oran. Tahmin ve gerçek yakınsa model tutarlıdır. Beceri sıfır veya eksiyse yöntem bu hedefte tabandan iyi değildir, bantlar arasındaki farklar şans olabilir. Hedef nadir bir olay olduğu için en iyi bantta bile çoğu maç hedefi tutturmaz.</div></div>';
+ const base=H.reduce((a,b)=>a+b,0)/X.length,band=p=>cuts.find(c=>p>=c.thr)||cuts[3],out=[];
+ FX.forEach((f,i)=>{if(kick(f)<=Date.now())return;const[c,hh]=pred(f.o[0],f.o[1],f.o[2],uo&&f.u?f.u:0,all);
   if(c<mn)return;out.push({i,f,p:hh/c,c})});
  out.sort((a,b)=>b.p-a.p);
  tsv[8]='Tarih\tMaç\tOlasılık %\tLift\tBenzer\tBant\tBant gerçek %\n';
- h+=`<div class="card"><h3 style="margin-top:0">Gelecek maçlar: ${tg}+ gol adayları</h3><div class="note" style="margin:0 0 8px">${out.length} maç puanlandı (oynanmamış, ≥${mn} benzer maç). Genel oran ${f1(100*base)}%.</div>`;
+ h+=`<div class="card"><h3 style="margin-top:0">Gelecek maçlar: ${lab} adayları</h3><div class="note" style="margin:0 0 8px">${out.length} maç puanlandı (oynanmamış, ≥${mn} benzer maç). Genel oran ${f1(100*base)}%.</div>`;
  if(out.length){h+='<div class="w" style="max-height:60vh;overflow:auto"><table><tr><th class="l">Maç</th><th>Olas.</th><th>Lift</th><th>Benzer</th><th class="l">Bant (geçmiş gerçek)</th><th></th></tr>';
   out.forEach(o2=>{const f=o2.f,b=band(o2.p);tsv[8]+=[f.dt+' '+f.tm,f.h+' - '+f.a,f1(100*o2.p),(o2.p/base).toFixed(2),o2.c,b.nm,f1(100*b.y)].join('\t')+'\n';
-   h+=`<tr class="fx" onclick="pickFx(${o2.i})"><td class="l">${f.dt.slice(0,5)} ${f.tm}<br><b>${f.h} - ${f.a}</b></td><td><b>${f1(100*o2.p)}%</b></td><td>${(o2.p/base).toFixed(2)}x</td><td>${o2.c}</td><td class="l">${b.nm} (${f1(100*b.y)}%)</td><td><button onclick="event.stopPropagation();addK(${o2.i},'${tg}+ Gol',${100*o2.p},0)">+</button></td></tr>`});
+   h+=`<tr class="fx" onclick="pickFx(${o2.i})"><td class="l">${f.dt.slice(0,5)} ${f.tm}<br><b>${f.h} - ${f.a}</b></td><td><b>${f1(100*o2.p)}%</b></td><td>${(o2.p/base).toFixed(2)}x</td><td>${o2.c}</td><td class="l">${b.nm} (${f1(100*b.y)}%)</td><td><button onclick="event.stopPropagation();addK(${o2.i},'${mk}',${100*o2.p},0)">+</button></td></tr>`});
   h+='</table></div><div style="margin-top:8px"><button onclick="cp(8)">TSV kopyala</button></div>'}else h+='<div>Oynanmamış maç yok. Fikstür dosyası yenilenince (Cuma/Salı) listelenir.</div>';
  $('r8').innerHTML=h+'</div>'}
 function arch(){const gmin=num($('gmin').value),gx=$('gmax').value.trim()===''?99:num($('gmax').value),hf=$('ghf').value,kg=$('gkg').value,q=$('gq').value.trim().toLocaleLowerCase('tr'),c=(a,b)=>a>b?'1':a==b?'0':'2',SR=sel();
