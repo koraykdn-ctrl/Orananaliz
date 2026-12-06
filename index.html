@@ -28,7 +28,7 @@ th[onclick]{cursor:pointer}.sc th:nth-child(2),.sc td:nth-child(2){position:stic
 td button{padding:3px 10px;border-radius:8px}.sel{outline:2px solid var(--ac);outline-offset:-2px}
 </style></head><body>
 <h1>Oran Analizi</h1><div class="sub" id="info"></div>
-<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Benzer Oran</button><button id="t2" onclick="tab(2)">Oran Dilimleri</button><button id="t3" onclick="tab(3)">Gelecek Maçlar</button><button id="t4" onclick="tab(4)">Tarama</button><button id="t5" onclick="tab(5)">Filtre</button><button id="t6" onclick="tab(6)">Kupon (0)</button></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Benzer Oran</button><button id="t2" onclick="tab(2)">Oran Dilimleri</button><button id="t3" onclick="tab(3)">Gelecek Maçlar</button><button id="t4" onclick="tab(4)">Tarama</button><button id="t5" onclick="tab(5)">Filtre</button><button id="t6" onclick="tab(6)">Kupon (0)</button><button id="t7" onclick="tab(7)">Maç Ara</button></div>
 <div class="card"><div class="g">
 <div><label>Lig</label><select id="lg" onchange="refresh()"></select></div>
 <div><label>Sezon</label><select id="se" onchange="refresh()"></select></div>
@@ -74,6 +74,14 @@ td button{padding:3px 10px;border-radius:8px}.sel{outline:2px solid var(--ac);ou
 <div><label>Min benzer maç</label><input id="am" inputmode="decimal" value="30"></div></div>
 <div style="margin-top:8px"><button class="p" onclick="gen()">Kupon oluştur</button></div>
 <div class="note" id="gn">Her maç için benzer oranlı (±%4) geçmiş maçlara bakılır. <b>İdeal:</b> her maçta olasılığı en yüksek pazar seçilir (çifte şans hariç), en olası maçlar kupona girer. Min oran, kuponun anlamsız derecede düşük oranlı olmasını engeller. <b>Sürpriz:</b> maç sonucu dışı ve yüksek oranlı pazarlardan, geçmişte genel ortalamanın en çok üzerinde gerçekleşenler seçilir (MS X/2, 3.5 Üst, İY/2Y KG Var, 1/2, 2/1, 1/0, 2/0, 6+ Gol). Tarih ve takım filtreleri geçerlidir. Kupon aşağıda oluşur ve düzenlenebilir.</div></div><div id="r6"></div></div>
+<div id="v7" style="display:none"><div class="card"><div class="g">
+<div><label>Min gol</label><input id="gmin" inputmode="decimal" value="6"></div>
+<div><label>Max gol</label><input id="gmax" inputmode="decimal" placeholder="sınırsız"></div>
+<div><label>İY / MS</label><select id="ghf"><option value="">Hepsi</option><option>1/2</option><option>2/1</option><option>1/0</option><option>2/0</option><option>0/1</option><option>0/2</option><option>1/1</option><option>2/2</option><option>0/0</option></select></div>
+<div><label>KG</label><select id="gkg"><option value="">Hepsi</option><option value="1">Var</option><option value="0">Yok</option></select></div>
+<div><label>Takım ara</label><input id="gq" placeholder="ör. Bayern"></div></div>
+<div style="margin-top:8px;display:flex;gap:6px"><button class="p" onclick="arch()">Ara</button><button onclick="cp(7)">TSV kopyala</button></div>
+<div class="note">Geçmiş arşivde oynanmış maçları arar. Lig ve Sezon kutuları da geçerli. İY/MS: 1 ev, 0 beraberlik, 2 deplasman (1/2 = İY ev önde, MS deplasman). Min gol = toplam gol (ev + deplasman).</div></div><div id="r7"></div></div>
 <script type="text/csv" id="fx">Div,Date,Time,HomeTeam,AwayTeam,B365H,B365D,B365A,B365>2.5,B365<2.5
 E0,01/12/2026,20:00,Coventry,Ipswich,2.5,3.5,2.75,1.73,2.1
 E0,02/12/2026,19:30,Chelsea,Crystal Palace,1.57,4.5,5,1.5,2.63
@@ -125,8 +133,8 @@ let tsv={1:'',2:''};
 function setInfo(x,m){$('info').textContent=R.length.toLocaleString('tr')+' maç · '+L.length+' lig · '+S[0]+' – '+S[S.length-1]+(x?' · '+x+' yeni maç eklendi (canlı)':' (gömülü arşiv'+(m?' · '+m:'')+')')}setInfo(0);
 $('lg').innerHTML='<option value="">Tüm ligler</option>'+L.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
 $('se').innerHTML='<option value="">Tüm sezonlar</option>'+S.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
-let cur=1;function refresh(){if(cur==3)drawFx();else if(cur==4)scan();else if(cur==5)scan2();else if(cur==2&&$('r2').innerHTML)run2();else if(cur==1&&$('r1').innerHTML)run1()}
-function tab(n){cur=n;[1,2,3,4,5,6].forEach(i=>{$('v'+i).style.display=i==n?'':'none';$('t'+i).className=i==n?'on':''});if(n==3)drawFx();if(n==4)scan();if(n==5)scan2();if(n==6)drawK();$('ff').style.display=n>=3?'':'none'}
+let cur=1;function refresh(){if(cur==3)drawFx();else if(cur==4)scan();else if(cur==5)scan2();else if(cur==7)arch();else if(cur==2&&$('r2').innerHTML)run2();else if(cur==1&&$('r1').innerHTML)run1()}
+function tab(n){cur=n;[1,2,3,4,5,6,7].forEach(i=>{$('v'+i).style.display=i==n?'':'none';$('t'+i).className=i==n?'on':''});if(n==3)drawFx();if(n==4)scan();if(n==5)scan2();if(n==6)drawK();if(n==7)arch();$('ff').style.display=n>=3&&n<7?'':'none'}
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};
 const f1=x=>x.toFixed(1),pc=(a,n)=>n?f1(100*a/n)+'%':'-',cl=x=>x>0?'pos':x<0?'neg':'';
 const res=r=>r[5]>r[6]?0:r[5]==r[6]?1:2;
@@ -218,6 +226,15 @@ let CF=null,CFi=null,K=[];
 const ODf=(f,k)=>k<3?f.o[k]:k==5?f.u:k==6?f.n:0;
 function mtitle(v){const f=CF;if(!f||!f.o.every((x,k)=>x==v[k]))return'';const li=C.indexOf(f.d);
  return `<div class="card" style="background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0"><div style="font-size:11px;opacity:.85">${li>=0?L[li]:f.d} · ${f.dt} ${f.tm}</div><div style="font-size:19px;font-weight:800">${f.h} - ${f.a}</div><div style="font-size:12px;opacity:.9">Bet365: 1 ${f.o[0]} · X ${f.o[1]} · 2 ${f.o[2]}${f.u?' · Üst 2.5 '+f.u:''}${f.n?' · Alt 2.5 '+f.n:''}</div></div>`}
+function arch(){const gmin=num($('gmin').value),gx=$('gmax').value.trim()===''?99:num($('gmax').value),hf=$('ghf').value,kg=$('gkg').value,q=$('gq').value.trim().toLocaleLowerCase('tr'),c=(a,b)=>a>b?'1':a==b?'0':'2',SR=sel();
+ const m=SR.filter(r=>{const g=r[5]+r[6];if(g<gmin||g>gx)return false;const kv=r[5]>0&&r[6]>0;if(kg=='1'&&!kv||kg=='0'&&kv)return false;
+  if(hf!==''&&(r[7]==null||c(r[7],r[8])+'/'+c(r[5],r[6])!=hf))return false;if(q&&!(T[r[3]]+' '+T[r[4]]).toLocaleLowerCase('tr').includes(q))return false;return true}).sort((a,b)=>a[2]<b[2]?1:-1);
+ tsv[7]='Lig\tSezon\tTarih\tEv\tDeplasman\tMS\tİY\tAçılış 1\tAçılış X\tAçılış 2\n';
+ let h=`<div class="card"><div class="k"><div><b>${m.length}</b><span>maç</span></div><div><b>${pc(m.length,SR.length)}</b><span>arşivin payı</span></div><div><b>${m.length?f1(m.reduce((a,r)=>a+r[5]+r[6],0)/m.length):'-'}</b><span>ort. gol</span></div></div>`;
+ if(m.length)h+=`<div class="w" style="max-height:70vh;overflow:auto"><table><tr><th class="l">Tarih</th><th class="l">Lig</th><th class="l">Ev</th><th class="l">Deplasman</th><th>MS</th><th>İY</th><th>1</th><th>X</th><th>2</th></tr>`;
+ m.forEach((r,i)=>{const l=[L[r[0]],S[r[1]],r[2],T[r[3]],T[r[4]],r[5]+'-'+r[6],r[7]==null?'':r[7]+'-'+r[8],r[9]||'',r[10]||'',r[11]||''];tsv[7]+=l.join('\t')+'\n';
+  if(i<300)h+=`<tr><td class="l">${l[2]}</td><td class="l">${l[0]}</td><td class="l">${l[3]}</td><td class="l">${l[4]}</td><td><b>${l[5]}</b></td><td>${l[6]}</td><td>${l[7]}</td><td>${l[8]}</td><td>${l[9]}</td></tr>`});
+ $('r7').innerHTML=h+(m.length?'</table></div>'+(m.length>300?'<div class="note">İlk 300 maç gösteriliyor, TSV kopyalamada tümü var.</div>':''):'<div style="padding:8px 0">Eşleşen maç yok.</div>')+'</div>'}
 function kick(f){const[d,m,y]=f.dt.split('/').map(Number),[H,M]=(f.tm||'00:00').split(':').map(Number);let x=Date.UTC(y,m-1,d,H,M);
  const ls=(yy,mm)=>{const z=new Date(Date.UTC(yy,mm+1,0));return z.getUTCDate()-z.getUTCDay()},s=Date.UTC(y,2,ls(y,2),1),e=Date.UTC(y,9,ls(y,9),1);if(x>=s&&x<e)x-=36e5;return x}
 function fok(f){if(!$('fs').value&&kick(f)<=Date.now())return false;const d=$('fd').value,q=$('fq').value.trim().toLocaleLowerCase('tr');
