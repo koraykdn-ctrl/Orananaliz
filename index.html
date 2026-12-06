@@ -122,7 +122,7 @@ SP1,02/12/2026,20:30,Barcelona,Ath Madrid,1.4,5.75,6.25,1.29,3.75</script>
 <script>
 let C=[];const $=id=>document.getElementById(id),D=JSON.parse($('d').textContent),{L,S,T,R}=D;C=D.C;
 let tsv={1:'',2:''};
-function setInfo(x){$('info').textContent=R.length.toLocaleString('tr')+' maç · '+L.length+' lig · '+S[0]+' – '+S[S.length-1]+(x?' · '+x+' yeni maç eklendi (canlı)':' (gömülü arşiv)')}setInfo(0);
+function setInfo(x,m){$('info').textContent=R.length.toLocaleString('tr')+' maç · '+L.length+' lig · '+S[0]+' – '+S[S.length-1]+(x?' · '+x+' yeni maç eklendi (canlı)':' (gömülü arşiv'+(m?' · '+m:'')+')')}setInfo(0);
 $('lg').innerHTML='<option value="">Tüm ligler</option>'+L.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
 $('se').innerHTML='<option value="">Tüm sezonlar</option>'+S.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
 let cur=1;function refresh(){if(cur==3)drawFx();else if(cur==4)scan();else if(cur==5)scan2();else if(cur==2&&$('r2').innerHTML)run2();else if(cur==1&&$('r1').innerHTML)run1()}
@@ -261,7 +261,7 @@ function fillSe(){const v=$('se').value;$('se').innerHTML='<option value="">Tüm
  const j=await(await fetch('/api/results?since='+d.toISOString().slice(0,10))).json(),KS=new Set(R.map(r=>r[0]+'|'+r[2]+'|'+T[r[3]]+'|'+T[r[4]])),ti=x=>{let i=T.indexOf(x);if(i<0){T.push(x);i=T.length-1}return i};let n=0;
  j.rows.forEach(w=>{const li=C.indexOf(w[0]);if(li<0)return;const k=li+'|'+w[2]+'|'+w[3]+'|'+w[4];if(KS.has(k))return;KS.add(k);
   let si=S.indexOf(w[1]);if(si<0){S.push(w[1]);si=S.length-1}R.push([li,si,w[2],ti(w[3]),ti(w[4]),...w.slice(5)]);n++});
- if(n){fillSe();setInfo(n);refresh()}}catch(e){}})();
+ if(n){fillSe();setInfo(n);refresh()}else setInfo(0,j.rows.length?'kaynakta yeni maç yok':'kaynaktan veri gelmedi')}catch(e){setInfo(0,'canlı kaynağa ulaşılamadı (api/results.js yüklü mü?)')}})();
 function cp(n){const t=tsv[n];if(!t)return;const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
  try{document.execCommand('copy')}catch(x){}a.remove();if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}
 </script></body></html>
