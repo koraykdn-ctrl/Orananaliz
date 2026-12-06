@@ -138,7 +138,7 @@ function run1(){
  const m=sel().filter(r=>{
   for(let i=0;i<3;i++){if(v[i]){const x=r[b+i];if(!x||Math.abs(x/v[i]-1)>t)return false}}
   if(vo){const x=ou(r,b)[0];if(!x||Math.abs(x/vo-1)>t)return false}return true});
- const n=m.length;if(!n){$('r1').innerHTML='<div class="card">Eşleşen maç yok. Toleransı artır.</div>';tsv[1]='';return}
+ const n=m.length;if(!n){$('r1').innerHTML=mtitle(v)+'<div class="card">Eşleşen maç yok. Toleransı artır.</div>';tsv[1]='';return}
  const c=[0,0,0],pf=[0,0,0],ip=[0,0,0],ni=[0,0,0];let ov=0,bt=0,gl=0,no=0,sc={},ht={},o35=0,hn=0,h1=0,h2=0,k1=0,k2=0,y1=0,y2=0,ye=0;
  m.forEach(r=>{const k=res(r);c[k]++;
   const o=[r[b],r[b+1],r[b+2]];if(o[0]){const p=norm(o);for(let i=0;i<3;i++){ip[i]+=p[i];pf[i]+=k==i?o[i]-1:-1;ni[i]++}}
@@ -168,7 +168,7 @@ function run1(){
  rows.forEach((r,i)=>{const line=[L[r[0]],S[r[1]],r[2],T[r[3]],T[r[4]],r[5]+'-'+r[6],r[7]==null?'':r[7]+'-'+r[8],r[9]||'',r[10]||'',r[11]||'',r[12]||'',r[13]||'',r[14]||'',ou(r,b)[0]||''];
   tsv[1]+=line.join('\t')+'\n';
   if(i<200)h+='<tr><td class="l">'+line.slice(0,3).join('</td><td>')+`</td><td class="l">${line[3]}</td><td class="l">${line[4]}</td><td>${line[5]}</td><td>${line[6]}</td><td>${line[7]}</td><td>${line[8]}</td><td>${line[9]}</td><td>${line[10]}</td><td>${line[11]}</td><td>${line[12]}</td></tr>`});
- $('r1').innerHTML=sug+h+'</table></div></div>'}
+ $('r1').innerHTML=mtitle(v)+sug+h+'</table></div></div>'}
 function run2(){
  const b=+$('bs').value,k=+$('mk').value,e=$('bn').value.split(',').map(num).filter(x=>x).sort((a,b)=>a-b);
  const B=e.slice(0,-1).map(()=>({n:0,w:0,p:0,pf:0}));
@@ -216,6 +216,8 @@ function scan(){const b=+$('bs').value,SR=sel(),tl=(num($('st').value)||4)/100,m
 $('xs').innerHTML='<option value="">Filtre yok</option>'+MK.map((k,j)=>`<option value="${j}">${k[0]}</option>`).join('');
 let CF=null,CFi=null,K=[];
 const ODf=(f,k)=>k<3?f.o[k]:k==5?f.u:k==6?f.n:0;
+function mtitle(v){const f=CF;if(!f||!f.o.every((x,k)=>x==v[k]))return'';const li=C.indexOf(f.d);
+ return `<div class="card" style="background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0"><div style="font-size:11px;opacity:.85">${li>=0?L[li]:f.d} · ${f.dt} ${f.tm}</div><div style="font-size:19px;font-weight:800">${f.h} - ${f.a}</div><div style="font-size:12px;opacity:.9">Bet365: 1 ${f.o[0]} · X ${f.o[1]} · 2 ${f.o[2]}${f.u?' · Üst 2.5 '+f.u:''}${f.n?' · Alt 2.5 '+f.n:''}</div></div>`}
 function kick(f){const[d,m,y]=f.dt.split('/').map(Number),[H,M]=(f.tm||'00:00').split(':').map(Number);let x=Date.UTC(y,m-1,d,H,M);
  const ls=(yy,mm)=>{const z=new Date(Date.UTC(yy,mm+1,0));return z.getUTCDate()-z.getUTCDay()},s=Date.UTC(y,2,ls(y,2),1),e=Date.UTC(y,9,ls(y,9),1);if(x>=s&&x<e)x-=36e5;return x}
 function fok(f){if(!$('fs').value&&kick(f)<=Date.now())return false;const d=$('fd').value,q=$('fq').value.trim().toLocaleLowerCase('tr');
@@ -255,7 +257,7 @@ function drawFx(){const b=+$('bs').value,SR=sel(),tl=(num($('tl').value)||4)/100
  FX.forEach((f,i)=>{if(!fok(f))return;const m=SR.filter(r=>r[b]&&[0,1,2].every(k=>Math.abs(r[b+k]/f.o[k]-1)<=tl)),c=[0,0,0];m.forEach(r=>c[res(r)]++);const p=norm(f.o),li=C.indexOf(f.d);
   h+=`<tr class="fx" onclick="pickFx(${i})"><td>${f.dt.slice(0,5)} ${f.tm}</td><td class="l">${li>=0?L[li]:f.d}</td><td class="l">${f.h} - ${f.a}</td><td>${f.o[0]}</td><td>${f.o[1]}</td><td>${f.o[2]}</td><td>${f.u||''}</td><td>${f.n||''}</td><td>${m.length}</td>`+c.map((v,k)=>{const a=m.length?100*v/m.length:0,d=a-100*p[k];return m.length>=10?`<td class="${cl(d)}">${f1(a)}%</td>`:'<td>-</td>'}).join('')+'</tr>'});
  if(h.indexOf('class="fx"')<0)h+='<tr><td colspan="12" class="l">Oynanmamış maç yok. Fikstür dosyası yenilenince (Cuma/Salı) listelenir, ya da Durum kutusundan Tümü seç.</td></tr>';$('fxt').innerHTML=h}
-function pickFx(i){const f=FX[i];CF=f;CFi=i;['o0','o1','o2'].forEach((id,k)=>$(id).value=f.o[k]);$('ou').value='';tab(1);run1();scrollTo(0,0)}
+function pickFx(i){const f=FX[i];CF=f;CFi=i;['o0','o1','o2'].forEach((id,k)=>$(id).value=f.o[k]);$('ou').value='';tab(1);run1();$('r1').scrollIntoView()}
 loadFx($('fx').textContent);
 fetch('/api/fixtures').then(r=>r.ok?r.text():Promise.reject()).then(t=>{window.LV=1;loadFx(t)}).catch(()=>{});
 function fillSe(){const v=$('se').value;$('se').innerHTML='<option value="">Tüm sezonlar</option>'+S.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('se').value=v}
