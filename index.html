@@ -251,12 +251,13 @@ function hgol2(tg,tl,mn,uo){const isK=tg[0]=='k',isG=!isK&&!tg.includes('/'),kt=
  FX.forEach((f,i)=>{if(kick(f)<=Date.now())return;const[c,hh]=pred(f.o[0],f.o[1],f.o[2],uo&&f.u?f.u:0,all);
   if(c<mn)return;out.push({i,f,p:hh/c,c})});
  out.sort((a,b)=>b.p-a.p);
+ const nAll=out.length;{const th=cuts[0].thr;for(let q=out.length-1;q>=0;q--)if(out[q].p<th)out.splice(q,1)}
  tsv[8]='Tarih\tMaç\tOlasılık %\tLift\tBenzer\tBant\tBant gerçek %\n';
- h+=`<div class="card"><h3 style="margin-top:0">Gelecek maçlar: ${lab} adayları</h3><div class="note" style="margin:0 0 8px">${out.length} maç puanlandı (oynanmamış, ≥${mn} benzer maç). Genel oran ${f1(100*base)}%.</div>`;
+ h+=`<div class="card"><h3 style="margin-top:0">Gelecek maçlar: ${lab} adayları (Üst %10)</h3><div class="note" style="margin:0 0 8px">${nAll} oynanmamış maç puanlandı (≥${mn} benzer maç), ${out.length} tanesi Üst %10 bandında (olasılık ≥ ${f1(100*cuts[0].thr)}%). Genel oran ${f1(100*base)}%.</div>`;
  if(out.length){h+='<div class="w" style="max-height:60vh;overflow:auto"><table><tr><th class="l">Maç</th><th>Olas.</th><th>Lift</th><th>Benzer</th><th class="l">Bant (geçmiş gerçek)</th><th></th></tr>';
   out.forEach(o2=>{const f=o2.f,b=band(o2.p);tsv[8]+=[f.dt+' '+f.tm,f.h+' - '+f.a,f1(100*o2.p),(o2.p/base).toFixed(2),o2.c,b.nm,f1(100*b.y)].join('\t')+'\n';
    h+=`<tr class="fx" onclick="pickFx(${o2.i})"><td class="l">${f.dt.slice(0,5)} ${f.tm}<br><b>${f.h} - ${f.a}</b></td><td><b>${f1(100*o2.p)}%</b></td><td>${(o2.p/base).toFixed(2)}x</td><td>${o2.c}</td><td class="l">${b.nm} (${f1(100*b.y)}%)</td><td><button onclick="event.stopPropagation();addK(${o2.i},'${mk}',${100*o2.p},0)">+</button></td></tr>`});
-  h+='</table></div><div style="margin-top:8px"><button onclick="cp(8)">TSV kopyala</button></div>'}else h+='<div>Oynanmamış maç yok. Fikstür dosyası yenilenince (Cuma/Salı) listelenir.</div>';
+  h+='</table></div><div style="margin-top:8px"><button onclick="cp(8)">TSV kopyala</button></div>'}else h+='<div>'+(nAll?'Üst %10 bandına giren maç yok.':'Oynanmamış maç yok. Fikstür dosyası yenilenince (Cuma/Salı) listelenir.')+'</div>';
  $('r8').innerHTML=h+'</div>'}
 function arch(){const cm=num($('cmin').value),gmin=num($('gmin').value),gx=$('gmax').value.trim()===''?99:num($('gmax').value),hf=$('ghf').value,kg=$('gkg').value,q=$('gq').value.trim().toLocaleLowerCase('tr'),c=(a,b)=>a>b?'1':a==b?'0':'2',SR=sel();
  const m=SR.filter(r=>{const g=r[5]+r[6];if(g<gmin||g>gx)return false;if(cm&&(r[19]==null||r[19]+r[20]<cm))return false;const kv=r[5]>0&&r[6]>0;if(kg=='1'&&!kv||kg=='0'&&kv)return false;if(kg=='2'&&!(r[7]!=null&&r[7]>0&&r[8]>0&&r[5]-r[7]>0&&r[6]-r[8]>0))return false;
